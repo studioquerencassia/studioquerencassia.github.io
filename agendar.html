@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agendar | Studio Quéren Cássia</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:linear-gradient(160deg,#fbe3e2,#f3c4c6);min-height:100vh;font-family:"Helvetica Neue",Arial,sans-serif;color:#4a1f24}
+main{max-width:480px;margin:0 auto;padding:24px 16px 60px}
+h1{text-align:center;font:italic 30px Georgia,serif}
+.sub{text-align:center;font-size:14px;margin:6px 0 18px}
+section{background:#fff9f8;border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 6px 18px rgba(120,50,60,.12)}
+h2{font-size:14px;margin-bottom:10px}
+.lista{display:flex;flex-direction:column;gap:8px}
+.grade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.op{border:2px solid #efd0d1;background:#fff;color:inherit;border-radius:14px;padding:11px 8px;font:inherit;font-size:14px;cursor:pointer}
+.lista .op{display:flex;justify-content:space-between;gap:8px;text-align:left}
+.op[aria-pressed=true]{background:#8e4a56;border-color:#8e4a56;color:#fff}
+input{width:100%;padding:13px;border:2px solid #efd0d1;border-radius:14px;font:inherit;font-size:16px;margin-bottom:8px}
+.btn{display:block;width:100%;border:0;border-radius:50px;padding:16px;font:600 16px inherit;font-family:inherit;color:#fff;
+ background:linear-gradient(135deg,#b76e79,#8e4a56);cursor:pointer;text-align:center;text-decoration:none}
+.btn:disabled{opacity:.6}
+#erro{color:#a3122a;text-align:center;font-size:14px;margin:8px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+ <h1 id="studio">Studio Quéren Cássia</h1>
+ <p class="sub" id="sub">Agende seu horário</p>
+ <p id="erro" role="alert"></p>
+ <form id="form" hidden>
+  <section><h2>1. Escolha o serviço ou combo</h2><div class="lista" id="servicos"></div><div id="boxCombos" hidden><h2 style="margin-top:16px">Combos promocionais ✨</h2><div class="lista" id="combos"></div></div></section>
+  <section id="sDia" hidden><h2>2. Dias com vaga</h2><div class="grade" id="dias"></div></section>
+  <section id="sHora" hidden><h2>3. Horários livres</h2><div class="grade" id="horas"></div></section>
+  <section id="sDados" hidden><h2>4. Seus dados</h2>
+   <input id="nome" placeholder="Seu nome" autocomplete="name" required maxlength="60">
+   <input id="fone" placeholder="WhatsApp com DDD" type="tel" autocomplete="tel" required>
+   <button class="btn" id="enviar">Agendar</button>
+  </section>
+ </form>
+ <section id="ok" hidden>
+  <h2 id="okTitulo"></h2><p id="okTexto" style="margin-bottom:14px"></p>
+  <a class="btn" id="zap" target="_blank" rel="noopener">Avisar pelo WhatsApp</a>
+ </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const cfg = window.AGENDA_CONFIG || {};
+let db, info, agenda = {}, sel = {};
+const br = d => d.split("-").reverse().join("/");
+const semana = d => new Date(d + "T12:00:00").toLocaleDateString("pt-BR", {weekday:"short"}).replace(".","");
+
+function opcoes(alvo, itens, escolher) {
+  $(alvo).replaceChildren(...itens.map(([valor, ...textos]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "op"; b.setAttribute("aria-pressed", "false");
+    textos.forEach((t, i) => { const s = document.createElement("span"); s.textContent = t; s.style.display = "block"; b.append(s); });
+    b.onclick = () => { [...$(alvo).children].forEach(x => x.setAttribute("aria-pressed", x === b)); escolher(valor); };
+    return b;
+  }));
+}
+async function chamar(nome, args) {
+  const { data, error } = await db.rpc(nome, args);
+  if (error) throw error;
+  return data;
+}
+const dinheiro = v => Number(v).toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
+let marcados = [], pedido = 0;
+function listarServicos() {
+  const botoes = [];
+  const criar = s => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "op"; b.setAttribute("aria-pressed", "false");
+    [s.nome, s.preco != null ? dinheiro(s.preco) : ""].forEach(t => { const e = document.createElement("span"); e.textContent = t; b.append(e); });
+    b.onclick = () => { botoes.forEach(x => x.setAttribute("aria-pressed", x === b)); marcados = [s]; buscarDias(); };
+    botoes.push(b);
+    return b;
+  };
+  $("servicos").replaceChildren(...info.servicos.filter(s => !s.combo).map(criar));
+  $("combos").replaceChildren(...info.servicos.filter(s => s.combo).map(criar));
+  $("boxCombos").hidden = !info.servicos.some(s => s.combo);
+}
+async function buscarDias() {
+  const vez = ++pedido;
+  sel = {}; $("erro").textContent = "";
+  $("sHora").hidden = $("sDados").hidden = true;
+  $("sDia").hidden = !marcados.length;
+  if (!marcados.length) return;
+  $("dias").textContent = "Carregando...";
+  try {
+    const resp = await chamar("disponibilidade", { p_servicos: marcados.map(s => s.id) });
+    if (vez !== pedido) return;
+    agenda = resp;
+  } catch (e) { $("dias").textContent = ""; $("erro").textContent = "Não consegui carregar a agenda. Tente de novo."; return; }
+  const dias = Object.keys(agenda).sort();
+  if (!dias.length) { $("dias").textContent = "Sem vagas no momento."; return; }
+  opcoes("dias", dias.map(d => [d, semana(d), br(d).slice(0,5)]), escolherDia);
+}
+function escolherDia(d) {
+  sel.dia = d; sel.hora = null; $("sHora").hidden = false; $("sDados").hidden = true;
+  opcoes("horas", agenda[d].map(h => [h, h]), h => { sel.hora = h; $("sDados").hidden = false; });
+}
+$("form").onsubmit = async ev => {
+  ev.preventDefault(); $("erro").textContent = ""; $("enviar").disabled = true;
+  const nome = $("nome").value.trim();
+  const servicos = marcados.map(s => s.nome).join(" + ");
+  try {
+    const r = await chamar("agendar", { p_servicos: marcados.map(s => s.id), p_dia: sel.dia, p_hora: sel.hora, p_nome: nome, p_fone: $("fone").value });
+    $("form").hidden = true; $("ok").hidden = false;
+    $("okTitulo").textContent = r.status === "confirmado" ? "Horário confirmado! 💕" : "Pedido recebido! 💕";
+    $("okTexto").textContent = `${servicos}, ${br(sel.dia)} às ${sel.hora}.` + (r.status === "confirmado" ? "" : " Aguarde a confirmação do studio.");
+    $("zap").href = `https://wa.me/${info.whatsapp}?text=` + encodeURIComponent(`Olá! Sou ${nome}. Agendei ${servicos} para ${br(sel.dia)} às ${sel.hora}.`);
+  } catch (e) {
+    const msg = e.code === "P0001" ? e.message : "Não foi possível agendar. Tente de novo.";
+    await buscarDias();
+    $("erro").textContent = msg; window.scrollTo(0, 0);
+  }
+  $("enviar").disabled = false;
+};
+(async () => {
+  if (!cfg.url || !cfg.chave) { $("erro").textContent = "Agenda online em breve."; return; }
+  try {
+    db = supabase.createClient(cfg.url, cfg.chave, { auth: { persistSession: false, storageKey: "cliente" } });
+    info = await chamar("info_publica");
+    $("studio").textContent = info.studio; $("form").hidden = false;
+    listarServicos();
+  } catch (e) { $("erro").textContent = "Agenda indisponível agora. Fale com a gente pelo WhatsApp."; }
+})();
+</script>
+</body>
+</html>

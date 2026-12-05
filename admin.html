@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#8e4a56" />
+  <title>Administração | Studio Quéren Cássia</title>
+  <meta name="robots" content="noindex">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#fdf4f4',
+              100: '#fbe8e8',
+              200: '#f3cfd1',
+              500: '#c67d88',
+              600: '#a85d69',
+              700: '#8e4a56',
+              800: '#763c47',
+              900: '#5f2f38',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 16px); }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.2s ease-out forwards; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-brand-100 selection:text-brand-800">
+
+  <!-- App Container -->
+  <div id="app" class="min-h-screen flex flex-col md:flex-row max-w-7xl mx-auto bg-white shadow-sm border-x border-slate-100">
+
+    <!-- Desktop Sidebar -->
+    <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white border-r border-slate-200 z-30">
+      <div class="p-6 flex items-center gap-3 border-b border-slate-100">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand-600 to-rose-500 flex items-center justify-center text-white font-bold text-xl shadow-md shadow-brand-200">
+          M
+        </div>
+        <div>
+          <h1 class="font-bold text-slate-900 leading-tight">MinhaAgenda</h1>
+          <span class="text-xs font-medium text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full">Estúdio Pro</span>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-4 space-y-1.5" id="desktop-nav">
+        <button onclick="switchTab('agenda')" data-tab="agenda" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Agenda
+        </button>
+        <button onclick="switchTab('clientes')" data-tab="clientes" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Clientes & Retornos
+        </button>
+        <button onclick="switchTab('servicos')" data-tab="servicos" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          Serviços & Pacotes
+        </button>
+        <button onclick="switchTab('financeiro')" data-tab="financeiro" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Financeiro
+        </button>
+        <button onclick="switchTab('config')" data-tab="config" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Ajustes & Backup
+        </button>
+      </nav>
+
+      <div class="p-4 border-t border-slate-100">
+        <button onclick="openPublicBookingModal()" class="w-full py-2.5 px-3 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 font-semibold text-xs flex items-center justify-center gap-2 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Link das clientes
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 md:pl-64 pb-24 md:pb-8 flex flex-col min-h-screen bg-slate-50/70">
+
+      <!-- Mobile Top Bar -->
+      <header class="md:hidden sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-brand-600 to-rose-500 flex items-center justify-center text-white font-bold text-base shadow-sm">
+            M
+          </div>
+          <div>
+            <h1 id="mobile-studio-name" class="font-bold text-slate-900 text-sm leading-none">Studio Quéren Cássia</h1>
+            <p class="text-[11px] text-slate-500 mt-0.5">MinhaAgenda Pro</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openPublicBookingModal()" title="Visão da Cliente" class="p-2 rounded-xl bg-brand-50 text-brand-700 hover:bg-brand-100 transition text-xs font-semibold flex items-center gap-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span class="hidden xs:inline">Link</span>
+          </button>
+          <button onclick="switchTab('config')" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 transition" title="Configurações">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Tab Views -->
+      <div id="view-container" class="p-4 md:p-8 max-w-5xl w-full mx-auto flex-1">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 safe-bottom flex justify-around items-center py-1.5 px-1 shadow-lg">
+      <button onclick="switchTab('agenda')" data-tab="agenda" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-xs font-medium transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Agenda
+      </button>
+      <button onclick="switchTab('clientes')" data-tab="clientes" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-xs font-medium transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Clientes
+      </button>
+      <button onclick="openAppointmentModal()" class="flex items-center justify-center w-12 h-12 -mt-5 rounded-full bg-gradient-to-tr from-brand-600 to-rose-500 text-white shadow-lg shadow-brand-300 active:scale-95 transition" title="Novo Agendamento">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <button onclick="switchTab('servicos')" data-tab="servicos" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-xs font-medium transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        Serviços
+      </button>
+      <button onclick="switchTab('financeiro')" data-tab="financeiro" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-xs font-medium transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Caixa
+      </button>
+    </nav>
+  </div>
+
+  <div id="login" class="fixed inset-0 z-40 bg-brand-50 flex items-center justify-center p-4">
+    <form onsubmit="entrar(event)" class="bg-white w-full max-w-sm rounded-3xl shadow-xl p-6 space-y-3">
+      <h2 class="text-xl font-extrabold">Administração</h2>
+      <p id="login-msg" class="text-sm text-slate-500">Entre com seu e-mail e senha.</p>
+      <input id="login-email" type="email" required placeholder="E-mail" autocomplete="username" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200">
+      <input id="login-senha" type="password" required placeholder="Senha" autocomplete="current-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200">
+      <button class="w-full py-3 rounded-xl bg-brand-600 text-white font-bold">Entrar</button>
+    </form>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 md:px-0"></div>
+
+  <!-- Modal Backdrop -->
+  <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden flex items-end md:items-center justify-center p-0 md:p-4 transition-opacity">
+    <div id="modal-content" class="bg-white w-full md:max-w-lg rounded-t-3xl md:rounded-3xl shadow-2xl max-h-[92vh] overflow-y-auto animate-fade">
+      <!-- Dynamic Modal Inner Content -->
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <script src="config.js"></script>
+  <script>
+    /**
+     * ============================================================================
+     * ESTADO GLOBAL & ARMAZENAMENTO PERSISTENTE (LOCALSTORAGE)
+     * ============================================================================
+     */
+    const STORAGE_KEY = 'minha_agenda_pro_v1';
+
+    // Utilitários de Data
+    function getLocalDateStr(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function formatDateBR(dateStr) {
+      if (!dateStr) return '-';
+      const [y, m, d] = dateStr.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function formatCurrency(val) {
+      return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function daysBetween(dateStr1, dateStr2) {
+      const d1 = new Date(dateStr1 + 'T12:00:00');
+      const d2 = new Date(dateStr2 + 'T12:00:00');
+      return Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+    }
+
+    function addMinutesToTime(timeStr, mins) {
+      const [h, m] = timeStr.split(':').map(Number);
+      const total = h * 60 + m + Number(mins);
+      const nh = String(Math.floor(total / 60) % 24).padStart(2, '0');
+      const nm = String(total % 60).padStart(2, '0');
+      return `${nh}:${nm}`;
+    }
+
+    function timeToMinutes(timeStr) {
+      const [h, m] = timeStr.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function cleanPhone(phone) {
+      const digits = (phone || '').replace(/\D/g, '');
+      if (digits.startsWith('55') && digits.length >= 12) return digits;
+      return '55' + digits;
+    }
+
+    function generateId(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    }
+
+    let state = { settings: { studioName: 'Studio Quéren Cássia' }, services: [], clients: [], appointments: [], transactions: [] };
+    let currentTab = 'agenda';
+    let selectedAgendaDate = getLocalDateStr(0);
+    let clientSearchQuery = '';
+    let clientReturnFilter = 'todos'; // todos, vencido, atencao, ok
+    let financePeriodFilter = 'mes'; // hoje, mes, todos
+    let financeMethodFilter = 'todos';
+
+    const TABELAS = ['services', 'clients', 'appointments', 'transactions'];
+    let db = null, salvo = {}, fila = Promise.resolve(), pendentes = 0;
+
+    // impede que texto digitado (inclusive por clientes) vire código na tela
+    function limpar(v) {
+      if (typeof v === 'string') return v.replace(/</g,'‹').replace(/>/g,'›').replace(/"/g,'”').replace(/'/g,'’').replace(/`/g,'´');
+      if (Array.isArray(v)) return v.map(limpar);
+      if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, limpar(x)]));
+      return v;
+    }
+    const chaveOrdenada = o => JSON.stringify(o, Object.keys(o).sort());
+
+    async function lerTabela(t) {
+      let linhas = [];
+      for (let de = 0; ; de += 1000) {
+        const { data, error } = await db.from(t).select('id,data').order('id').range(de, de + 999);
+        if (error) throw error;
+        linhas = linhas.concat(data);
+        if (data.length < 1000) return linhas;
+      }
+    }
+
+    async function carregar() {
+      const [cfg, ...listas] = await Promise.all(['config', ...TABELAS].map(lerTabela));
+      if (!cfg.length) throw new Error('sem-permissao');
+      state.settings = limpar(cfg[0].data);
+      salvo = { config: { main: chaveOrdenada(state.settings) } };
+      TABELAS.forEach((t, i) => {
+        state[t] = listas[i].map(l => limpar(l.data));
+        salvo[t] = Object.fromEntries(state[t].map(o => [o.id, chaveOrdenada(o)]));
+      });
+      state.transactions.sort((a, b) => b.date.localeCompare(a.date));
+    }
+
+    // grava somente o que mudou
+    async function sincronizar(foto) {
+      for (const t of ['config', ...TABELAS]) {
+        const itens = t === 'config' ? [['main', foto.settings]] : foto[t].map(o => [o.id, o]);
+        const mudou = itens.filter(([id, o]) => salvo[t][id] !== chaveOrdenada(o));
+        if (mudou.length) {
+          const { error } = await db.from(t).upsert(mudou.map(([id, data]) => ({ id, data })));
+          if (error) throw error;
+          mudou.forEach(([id, o]) => salvo[t][id] = chaveOrdenada(o));
+        }
+        const atuais = new Set(itens.map(([id]) => id));
+        const apagados = Object.keys(salvo[t]).filter(id => !atuais.has(id));
+        if (apagados.length) {
+          const { error } = await db.from(t).delete().in('id', apagados);
+          if (error) throw error;
+          apagados.forEach(id => delete salvo[t][id]);
+        }
+      }
+    }
+
+    function saveState() {
+      const foto = limpar(JSON.parse(JSON.stringify(state)));
+      pendentes++;
+      fila = fila.then(() => sincronizar(foto))
+        .catch(e => { console.error(e); showToast('NÃO foi salvo. Verifique a internet e tente de novo.', 'error'); })
+        .finally(() => pendentes--);
+    }
+
+    async function atualizar() {
+      if (!db || pendentes || !document.getElementById('login').classList.contains('hidden')) return;
+      if (!document.getElementById('modal-backdrop').classList.contains('hidden') || currentTab !== 'agenda') return;
+      try { await carregar(); renderCurrentTab(); } catch (e) { console.error(e); }
+    }
+
+    async function abrirPainel() {
+      try { await carregar(); }
+      catch (e) {
+        await db.auth.signOut();
+        document.getElementById('login-msg').textContent = 'Este usuário não tem acesso, ou o banco não respondeu.';
+        return;
+      }
+      document.getElementById('login').classList.add('hidden');
+      updateNavStyles();
+      renderCurrentTab();
+    }
+
+    async function entrar(e) {
+      e.preventDefault();
+      const { error } = await db.auth.signInWithPassword({
+        email: document.getElementById('login-email').value, password: document.getElementById('login-senha').value });
+      if (error) { document.getElementById('login-msg').textContent = 'E-mail ou senha incorretos.'; return; }
+      await abrirPainel();
+    }
+
+    async function sair() { await fila; await db.auth.signOut(); location.reload(); }
+
+    function decidirPedido(id, aprovar) {
+      const apt = state.appointments.find(a => a.id === id);
+      if (!apt) return;
+      if (aprovar) sendWhatsAppConfirmation(id);
+      else { if (!confirm('Recusar este pedido e liberar o horário?')) return; apt.status = 'cancelado'; saveState(); renderCurrentTab(); }
+    }
+
+    function servicoDe(a) {
+      const base = state.services.find(x => x.id === a.serviceId);
+      return a.serviceName ? { returnDays: 20, ...base, name: a.serviceName } : base;
+    }
+
+    function renderPedidos() {
+      const lista = state.appointments.filter(a => a.status === 'pendente' && a.date >= getLocalDateStr(0))
+        .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+      if (!lista.length) return '';
+      return `<div class="bg-amber-50 border border-amber-200 rounded-3xl p-4 mb-5 space-y-2">
+        <h3 class="font-bold text-amber-900">Aguardando sua aprovação (${lista.length})</h3>
+        ${lista.map(a => {
+          const c = state.clients.find(x => x.id === a.clientId) || { name: 'Cliente', phone: '' };
+          const sv = servicoDe(a) || { name: 'Serviço' };
+          return `<div class="bg-white rounded-2xl p-3 text-sm">
+            <p class="font-bold">${c.name} • ${formatDateBR(a.date)} às ${a.time}</p>
+            <p class="text-slate-500">${sv.name} • ${c.phone}</p>
+            <div class="flex gap-2 mt-2">
+              <button onclick="decidirPedido('${a.id}', true)" class="flex-1 py-2 rounded-xl bg-emerald-600 text-white font-semibold">Aprovar e avisar</button>
+              <button onclick="decidirPedido('${a.id}', false)" class="px-4 py-2 rounded-xl bg-rose-50 text-rose-700 font-semibold">Recusar</button>
+            </div></div>`;
+        }).join('')}
+      </div>`;
+    }
+
+    /**
+     * ============================================================================
+     * NOTIFICAÇÕES TOAST & MODAIS CUSTOMIZADOS
+     * ============================================================================
+     */
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        warning: 'bg-amber-500 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-800 text-white'
+      };
+      toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-sm font-medium flex items-center justify-between gap-3 pointer-events-auto animate-fade`;
+      toast.innerHTML = `
+        <span>${message}</span>
+        <button onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100 text-lg leading-none">&times;</button>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 3600);
+    }
+
+    function openModal(htmlContent) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const content = document.getElementById('modal-content');
+      content.innerHTML = htmlContent;
+      backdrop.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-backdrop') closeModal();
+    });
+
+    /**
+     * ============================================================================
+     * NAVEGAÇÃO ENTRE ABAS
+     * ============================================================================
+     */
+    function switchTab(tab) {
+      currentTab = tab;
+      updateNavStyles();
+      renderCurrentTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNavStyles() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === currentTab;
+        btn.className = `nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${
+          isActive
+            ? 'bg-brand-50 text-brand-700 shadow-xs'
+            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+        }`;
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === currentTab;
+        btn.className = `mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-xs font-semibold transition ${
+          isActive ? 'text-brand-600 bg-brand-50/70' : 'text-slate-500 hover:text-slate-800'
+        }`;
+      });
+
+      const mobileTitle = document.getElementById('mobile-studio-name');
+      if (mobileTitle) mobileTitle.textContent = state.settings.studioName;
+    }
+
+    function renderCurrentTab() {
+      const container = document.getElementById('view-container');
+      switch (currentTab) {
+        case 'agenda':
+          container.innerHTML = renderPedidos() + renderAgendaView();
+          break;
+        case 'clientes':
+          container.innerHTML = renderClientesView();
+          break;
+        case 'servicos':
+          container.innerHTML = renderServicosView();
+          break;
+        case 'financeiro':
+          container.innerHTML = renderFinanceiroView();
+          break;
+        case 'config':
+          container.innerHTML = renderConfigView();
+          break;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 1. ABA AGENDA (TELA PRINCIPAL)
+     * ============================================================================
+     */
+    function renderAgendaView() {
+      const today = getLocalDateStr(0);
+      const yesterday = getLocalDateStr(-1);
+      const tomorrow = getLocalDateStr(1);
+
+      const dayAppointments = state.appointments
+        .filter(a => a.date === selectedAgendaDate)
+        .sort((a, b) => a.time.localeCompare(b.time));
+
+      const activeApts = dayAppointments.filter(a => a.status !== 'cancelado');
+      const totalRevenue = activeApts.reduce((acc, a) => acc + Number(a.price || 0), 0);
+      const confirmedCount = activeApts.filter(a => a.status === 'confirmado' || a.status === 'concluido').length;
+
+      let dateLabel = formatDateBR(selectedAgendaDate);
+      if (selectedAgendaDate === today) dateLabel = `Hoje (${formatDateBR(today)})`;
+      else if (selectedAgendaDate === tomorrow) dateLabel = `Amanhã (${formatDateBR(tomorrow)})`;
+      else if (selectedAgendaDate === yesterday) dateLabel = `Ontem (${formatDateBR(yesterday)})`;
+
+      const statusConfig = {
+        confirmado: { label: 'Confirmado', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', border: 'border-l-emerald-500' },
+        pendente: { label: 'Pendente', badge: 'bg-amber-50 text-amber-700 border-amber-200', border: 'border-l-amber-400' },
+        concluido: { label: 'Concluído', badge: 'bg-sky-50 text-sky-700 border-sky-200', border: 'border-l-sky-500' },
+        cancelado: { label: 'Cancelado', badge: 'bg-slate-100 text-slate-500 border-slate-200', border: 'border-l-slate-300' }
+      };
+
+      const cardsHtml = dayAppointments.length === 0
+        ? `
+          <div class="bg-white rounded-3xl border border-dashed border-slate-300 p-10 text-center my-4">
+            <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto mb-3">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <h3 class="font-bold text-slate-800 text-base">Nenhum horário agendado</h3>
+            <p class="text-sm text-slate-500 mt-1 max-w-xs mx-auto">Dia livre! Clique abaixo para encaixar uma cliente ou compartilhe seu link de autoagendamento.</p>
+            <button onclick="openAppointmentModal()" class="mt-4 px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
+              + Agendar Horário
+            </button>
+          </div>
+        `
+        : dayAppointments.map(apt => {
+            const client = state.clients.find(c => c.id === apt.clientId) || { name: 'Cliente Removida', phone: '' };
+            const service = servicoDe(apt) || { name: 'Serviço Personalizado' };
+            const st = statusConfig[apt.status] || statusConfig.pendente;
+            const endTime = addMinutesToTime(apt.time, apt.duration);
+            const isCanceled = apt.status === 'cancelado';
+            const isCompleted = apt.status === 'concluido';
+
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200/90 border-l-4 ${st.border} p-4 shadow-xs hover:shadow-md transition-all ${isCanceled ? 'opacity-60' : ''}">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="flex items-start gap-3.5">
+                    <div class="bg-slate-100 rounded-xl px-3 py-2 text-center min-w-[74px]">
+                      <div class="font-extrabold text-slate-900 text-base leading-none">${apt.time}</div>
+                      <div class="text-[11px] font-medium text-slate-500 mt-1">até ${endTime}</div>
+                    </div>
+                    <div>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <h4 class="font-bold text-slate-900 text-base ${isCanceled ? 'line-through' : ''}">${client.name}</h4>
+                        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${st.badge}">
+                          ${st.label}
+                        </span>
+                      </div>
+                      <p class="text-sm font-medium text-brand-700 mt-0.5">${service.name} <span class="text-slate-400 font-normal">• ${apt.duration} min</span></p>
+                      ${apt.notes ? `<p class="text-xs text-slate-500 mt-1 bg-slate-50 px-2.5 py-1 rounded-lg inline-block">📝 ${apt.notes}</p>` : ''}
+                    </div>
+                  </div>
+
+                  <div class="flex sm:flex-col items-center sm:items-end justify-between border-t sm:border-t-0 pt-2.5 sm:pt-0 border-slate-100">
+                    <span class="font-extrabold text-slate-900 text-base">${formatCurrency(apt.price)}</span>
+                    <span class="text-xs text-slate-400">${client.phone || 'Sem WhatsApp'}</span>
+                  </div>
+                </div>
+
+                <!-- Botões de Ação Rápida -->
+                <div class="mt-3.5 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                  ${!isCanceled ? `
+                    <button onclick="sendWhatsAppConfirmation('${apt.id}')" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition">
+                      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+                      Confirmar WhatsApp
+                    </button>
+                  ` : ''}
+
+                  ${!isCompleted && !isCanceled ? `
+                    <button onclick="openCompleteAppointmentModal('${apt.id}')" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-xs transition">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                      Concluir + Caixa
+                    </button>
+                  ` : ''}
+
+                  <button onclick="openAppointmentModal('${apt.id}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                    Editar
+                  </button>
+
+                  ${!isCanceled ? `
+                    <button onclick="cancelAppointment('${apt.id}')" class="px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
+                      Cancelar
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      return `
+        <div class="animate-fade space-y-5">
+          <!-- Header Desktop/Mobile -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Agenda do Estúdio</h2>
+              <p class="text-sm text-slate-500">Gerencie seus horários, confirmações e atendimentos do dia.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openPublicBookingModal()" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold transition">
+                <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                Visão da Cliente
+              </button>
+              <button onclick="openAppointmentModal()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-brand-200 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Novo Agendamento
+              </button>
+            </div>
+          </div>
+
+          <!-- Seletor de Data Rápido -->
+          <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+              <button onclick="changeAgendaDate('${yesterday}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition ${selectedAgendaDate === yesterday ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                Ontem
+              </button>
+              <button onclick="changeAgendaDate('${today}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition ${selectedAgendaDate === today ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                Hoje
+              </button>
+              <button onclick="changeAgendaDate('${tomorrow}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition ${selectedAgendaDate === tomorrow ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                Amanhã
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="shiftAgendaDate(-1)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700" title="Dia anterior">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <input type="date" value="${selectedAgendaDate}" onchange="changeAgendaDate(this.value)" class="flex-1 sm:w-auto px-3 py-1.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 focus:outline-none focus:border-brand-500" />
+              <button onclick="shiftAgendaDate(1)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700" title="Próximo dia">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Resumo do Dia -->
+          <div class="grid grid-cols-3 gap-3">
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Data</p>
+              <p class="text-sm sm:text-base font-bold text-slate-800 mt-0.5 truncate">${dateLabel}</p>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Atendimentos</p>
+              <p class="text-sm sm:text-base font-bold text-slate-800 mt-0.5">${activeApts.length} <span class="text-xs font-normal text-emerald-600">(${confirmedCount} ok)</span></p>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Previsto</p>
+              <p class="text-sm sm:text-base font-extrabold text-brand-700 mt-0.5">${formatCurrency(totalRevenue)}</p>
+            </div>
+          </div>
+
+          <!-- Lista de Horários -->
+          <div class="space-y-3">
+            ${cardsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function changeAgendaDate(newDate) {
+      if (!newDate) return;
+      selectedAgendaDate = newDate;
+      renderCurrentTab();
+    }
+
+    function shiftAgendaDate(delta) {
+      const d = new Date(selectedAgendaDate + 'T12:00:00');
+      d.setDate(d.getDate() + delta);
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      selectedAgendaDate = `${year}-${month}-${day}`;
+      renderCurrentTab();
+    }
+
+    function sendWhatsAppConfirmation(aptId) {
+      const apt = state.appointments.find(a => a.id === aptId);
+      if (!apt) return;
+      const client = state.clients.find(c => c.id === apt.clientId);
+      const service = servicoDe(apt);
+
+      if (!client || !client.phone) {
+        showToast('Esta cliente não possui telefone WhatsApp cadastrado.', 'warning');
+        return;
+      }
+
+      // Atualiza status de pendente para confirmado automaticamente ao disparar confirmação
+      if (apt.status === 'pendente') {
+        apt.status = 'confirmado';
+        saveState();
+        renderCurrentTab();
+      }
+
+      const firstName = client.name.split(' ')[0];
+      const msg = state.settings.whatsappMessageConfirm
+        .replace('{cliente}', firstName)
+        .replace('{servico}', service ? service.name : 'atendimento')
+        .replace('{estudio}', state.settings.studioName)
+        .replace('{data}', formatDateBR(apt.date))
+        .replace('{hora}', apt.time);
+
+      const url = `https://wa.me/${cleanPhone(client.phone)}?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    }
+
+    function cancelAppointment(aptId) {
+      const apt = state.appointments.find(a => a.id === aptId);
+      if (!apt) return;
+      openModal(`
+        <div class="p-6">
+          <h3 class="text-lg font-bold text-slate-900">Cancelar Agendamento?</h3>
+          <p class="text-sm text-slate-600 mt-2">O horário das <strong>${apt.time}</strong> ficará livre novamente na agenda.</p>
+          <div class="mt-6 flex justify-end gap-2">
+            <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Voltar</button>
+            <button onclick="confirmCancelAppointment('${apt.id}')" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Sim, Cancelar</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function confirmCancelAppointment(aptId) {
+      const apt = state.appointments.find(a => a.id === aptId);
+      if (apt) {
+        apt.status = 'cancelado';
+        saveState();
+        showToast('Agendamento cancelado.', 'info');
+      }
+      closeModal();
+      renderCurrentTab();
+    }
+
+    function openCompleteAppointmentModal(aptId) {
+      const apt = state.appointments.find(a => a.id === aptId);
+      if (!apt) return;
+      const client = state.clients.find(c => c.id === apt.clientId) || { name: 'Cliente' };
+      const service = servicoDe(apt) || { name: 'Serviço' };
+
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900">Concluir Atendimento & Lançar</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+          </div>
+          <form onsubmit="submitCompleteAppointment(event, '${apt.id}')" class="mt-4 space-y-4">
+            <div class="bg-brand-50/70 p-3.5 rounded-2xl border border-brand-100">
+              <p class="text-xs font-semibold text-brand-700 uppercase">Resumo do Atendimento</p>
+              <p class="font-bold text-slate-900 mt-0.5">${client.name}</p>
+              <p class="text-sm text-slate-600">${service.name} • ${formatDateBR(apt.date)}</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Valor Recebido (R$)</label>
+              <input type="number" step="0.01" id="complete-amount" value="${apt.price}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900 focus:outline-none focus:border-brand-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Forma de Pagamento</label>
+              <select id="complete-method" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium text-slate-800 focus:outline-none focus:border-brand-500">
+                <option value="Pix">Pix</option>
+                <option value="Cartão">Cartão de Crédito / Débito</option>
+                <option value="Dinheiro">Dinheiro</option>
+                <option value="Pacote">Crédito de Pacote</option>
+              </select>
+            </div>
+
+            <div class="pt-2 flex gap-2">
+              <button type="button" onclick="closeModal()" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Cancelar</button>
+              <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm">Confirmar & Lançar</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function submitCompleteAppointment(e, aptId) {
+      e.preventDefault();
+      const apt = state.appointments.find(a => a.id === aptId);
+      if (!apt) return;
+
+      const amount = parseFloat(document.getElementById('complete-amount').value) || 0;
+      const method = document.getElementById('complete-method').value;
+      const client = state.clients.find(c => c.id === apt.clientId) || { name: 'Cliente' };
+      const service = servicoDe(apt) || { name: 'Serviço' };
+
+      apt.status = 'concluido';
+      apt.price = amount;
+
+      state.transactions.unshift({
+        id: generateId('trx'),
+        type: 'entrada',
+        description: `${service.name} - ${client.name}`,
+        amount: amount,
+        method: method,
+        date: apt.date,
+        appointmentId: apt.id
+      });
+
+      saveState();
+      closeModal();
+      renderCurrentTab();
+      showToast(`Atendimento concluído! ${formatCurrency(amount)} lançado no caixa.`);
+    }
+
+    /**
+     * Modal Novo / Editar Agendamento (com detecção de conflito e cadastro rápido de cliente)
+     */
+    function openAppointmentModal(aptId = null, prefillDate = null, prefillClientId = null) {
+      const existing = aptId ? state.appointments.find(a => a.id === aptId) : null;
+      const defaultDate = existing ? existing.date : (prefillDate || selectedAgendaDate);
+      const defaultTime = existing ? existing.time : '09:00';
+      const defaultClientId = existing ? existing.clientId : (prefillClientId || (state.clients[0]?.id || ''));
+      const defaultServiceId = existing ? existing.serviceId : (state.services[0]?.id || '');
+      const defaultService = state.services.find(s => s.id === defaultServiceId) || { price: 0, duration: 40 };
+      const defaultPrice = existing ? existing.price : defaultService.price;
+      const defaultDuration = existing ? existing.duration : defaultService.duration;
+      const defaultStatus = existing ? existing.status : 'confirmado';
+      const defaultNotes = existing ? existing.notes : '';
+
+      const clientOptions = state.clients
+        .map(c => `<option value="${c.id}" ${c.id === defaultClientId ? 'selected' : ''}>${c.name} (${c.phone || 'S/ tel'})</option>`)
+        .join('');
+
+      const serviceOptions = state.services
+        .map(s => `<option value="${s.id}" data-price="${s.price}" data-duration="${s.duration}" ${s.id === defaultServiceId ? 'selected' : ''}>${s.name} - ${formatCurrency(s.price)} (${s.duration}m)</option>`)
+        .join('');
+
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900">${existing ? 'Editar Agendamento' : 'Novo Agendamento'}</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+          </div>
+
+          <form onsubmit="submitAppointmentForm(event, '${aptId || ''}')" class="mt-4 space-y-4">
+            <!-- Seleção ou Criação Rápida de Cliente -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-bold text-slate-700 uppercase">Cliente</label>
+                <button type="button" onclick="toggleQuickClientFields()" class="text-xs font-semibold text-brand-600 hover:underline">+ Nova Cliente Rápida</button>
+              </div>
+              <select id="apt-client-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-800 focus:outline-none focus:border-brand-500">
+                ${clientOptions}
+              </select>
+
+              <div id="quick-client-box" class="hidden mt-2 p-3 rounded-2xl bg-brand-50/70 border border-brand-100 space-y-2">
+                <p class="text-xs font-bold text-brand-800">Cadastro Rápido de Cliente</p>
+                <input type="text" id="quick-client-name" placeholder="Nome completo da cliente" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white" />
+                <input type="tel" id="quick-client-phone" placeholder="WhatsApp ex: (62) 99999-9999" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white" />
+              </div>
+            </div>
+
+            <!-- Serviço -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Serviço / Procedimento</label>
+              <select id="apt-service-select" onchange="onServiceSelectChange(this)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-800 focus:outline-none focus:border-brand-500">
+                ${serviceOptions}
+              </select>
+            </div>
+
+            <!-- Data e Horário -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Data</label>
+                <input type="date" id="apt-date" value="${defaultDate}" onchange="checkConflictWarning('${aptId || ''}')" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Horário</label>
+                <input type="time" id="apt-time" value="${defaultTime}" onchange="checkConflictWarning('${aptId || ''}')" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800" />
+              </div>
+            </div>
+
+            <!-- Alerta de Conflito Dinâmico -->
+            <div id="conflict-alert" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-800 text-xs font-medium flex items-start gap-2">
+              <span class="text-base leading-none">⚠️</span>
+              <span id="conflict-alert-text"></span>
+            </div>
+
+            <!-- Duração, Valor e Status -->
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Duração (m)</label>
+                <input type="number" id="apt-duration" value="${defaultDuration}" min="10" step="5" onchange="checkConflictWarning('${aptId || ''}')" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Valor (R$)</label>
+                <input type="number" step="0.01" id="apt-price" value="${defaultPrice}" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-brand-700" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Status</label>
+                <select id="apt-status" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold">
+                  <option value="confirmado" ${defaultStatus === 'confirmado' ? 'selected' : ''}>Confirmado</option>
+                  <option value="pendente" ${defaultStatus === 'pendente' ? 'selected' : ''}>Pendente</option>
+                  <option value="concluido" ${defaultStatus === 'concluido' ? 'selected' : ''}>Concluído</option>
+                  <option value="cancelado" ${defaultStatus === 'cancelado' ? 'selected' : ''}>Cancelado</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Observações</label>
+              <input type="text" id="apt-notes" value="${defaultNotes}" placeholder="Ex: Cor da henna, retorno, sinal pago..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            </div>
+
+            <div class="pt-2 flex gap-2">
+              <button type="button" onclick="closeModal()" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Cancelar</button>
+              <button type="submit" class="flex-1 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm">Salvar Horário</button>
+            </div>
+          </form>
+        </div>
+      `);
+
+      checkConflictWarning(aptId || '');
+    }
+
+    function toggleQuickClientFields() {
+      const box = document.getElementById('quick-client-box');
+      const select = document.getElementById('apt-client-select');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        select.disabled = true;
+        document.getElementById('quick-client-name').focus();
+      } else {
+        select.disabled = false;
+      }
+    }
+
+    function onServiceSelectChange(selectEl) {
+      const opt = selectEl.options[selectEl.selectedIndex];
+      if (!opt) return;
+      document.getElementById('apt-price').value = opt.dataset.price || 0;
+      document.getElementById('apt-duration').value = opt.dataset.duration || 40;
+      checkConflictWarning('');
+    }
+
+    function findTimeConflict(date, time, duration, ignoreAptId = '') {
+      const startA = timeToMinutes(time);
+      const endA = startA + Number(duration);
+
+      return state.appointments.find(a => {
+        if (a.id === ignoreAptId || a.status === 'cancelado' || a.date !== date) return false;
+        const startB = timeToMinutes(a.time);
+        const endB = startB + Number(a.duration);
+        return startA < endB && endA > startB;
+      });
+    }
+
+    function checkConflictWarning(ignoreAptId) {
+      const dateEl = document.getElementById('apt-date');
+      const timeEl = document.getElementById('apt-time');
+      const durEl = document.getElementById('apt-duration');
+      const alertBox = document.getElementById('conflict-alert');
+      const alertText = document.getElementById('conflict-alert-text');
+      if (!dateEl || !timeEl || !durEl || !alertBox) return;
+
+      const conflict = findTimeConflict(dateEl.value, timeEl.value, durEl.value, ignoreAptId);
+      if (conflict) {
+        const client = state.clients.find(c => c.id === conflict.clientId) || { name: 'outra cliente' };
+        alertText.textContent = `Atenção: Conflito de horário com ${client.name} (${conflict.time} às ${addMinutesToTime(conflict.time, conflict.duration)}). Você ainda pode salvar como encaixe se desejar.`;
+        alertBox.classList.remove('hidden');
+      } else {
+        alertBox.classList.add('hidden');
+      }
+    }
+
+    function submitAppointmentForm(e, aptId) {
+      e.preventDefault();
+      let clientId = document.getElementById('apt-client-select').value;
+      const quickBox = document.getElementById('quick-client-box');
+
+      if (!quickBox.classList.contains('hidden')) {
+        const qName = document.getElementById('quick-client-name').value.trim();
+        const qPhone = document.getElementById('quick-client-phone').value.trim();
+        if (!qName) {
+          showToast('Informe o nome da nova cliente.', 'warning');
+          return;
+        }
+        const newClient = {
+          id: generateId('cli'),
+          name: qName,
+          phone: qPhone,
+          birthDate: '',
+          notes: ''
+        };
+        state.clients.unshift(newClient);
+        clientId = newClient.id;
+      }
+
+      const serviceId = document.getElementById('apt-service-select').value;
+      const date = document.getElementById('apt-date').value;
+      const time = document.getElementById('apt-time').value;
+      const duration = parseInt(document.getElementById('apt-duration').value, 10) || 40;
+      const price = parseFloat(document.getElementById('apt-price').value) || 0;
+      const status = document.getElementById('apt-status').value;
+      const notes = document.getElementById('apt-notes').value.trim();
+
+      if (aptId) {
+        const idx = state.appointments.findIndex(a => a.id === aptId);
+        if (idx !== -1) {
+          if (state.appointments[idx].serviceId !== serviceId) delete state.appointments[idx].serviceName;
+          state.appointments[idx] = { ...state.appointments[idx], clientId, serviceId, date, time, duration, price, status, notes };
+        }
+        showToast('Agendamento atualizado com sucesso!');
+      } else {
+        state.appointments.push({
+          id: generateId('apt'),
+          clientId,
+          serviceId,
+          date,
+          time,
+          duration,
+          price,
+          status,
+          notes
+        });
+        showToast('Novo agendamento salvo na agenda!');
+      }
+
+      selectedAgendaDate = date;
+      saveState();
+      closeModal();
+      if (currentTab !== 'agenda') switchTab('agenda');
+      else renderCurrentTab();
+    }
+
+    function openPublicBookingModal() {
+      const link = new URL('agendar.html', location.href).href;
+      openModal(`<div class="p-6 space-y-3">
+        <h3 class="text-lg font-bold">Link de agendamento das clientes</h3>
+        <input readonly value="${link}" onclick="this.select()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+        <div class="flex gap-2">
+          <a href="${link}" target="_blank" class="flex-1 text-center py-3 rounded-xl bg-brand-600 text-white text-sm font-semibold">Abrir</a>
+          <button onclick="closeModal()" class="px-4 py-3 rounded-xl bg-slate-100 text-sm font-semibold">Fechar</button>
+        </div></div>`);
+    }
+
+    /**
+     * ============================================================================
+     * 2. ABA CLIENTES & RETORNOS (CRM DE BELEZA + ANAMNESE)
+     * ============================================================================
+     */
+    function getClientReturnInfo(clientId) {
+      const today = getLocalDateStr(0);
+      // Busca último atendimento concluído ou passado
+      const pastApts = state.appointments
+        .filter(a => a.clientId === clientId && a.status !== 'cancelado' && a.date <= today)
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      // Verifica se já tem agendamento futuro marcado
+      const futureApt = state.appointments
+        .filter(a => a.clientId === clientId && a.status !== 'cancelado' && a.date > today)
+        .sort((a, b) => a.date.localeCompare(b.date))[0];
+
+      if (futureApt) {
+        return {
+          status: 'agendado',
+          label: `Retorno agendado (${formatDateBR(futureApt.date)})`,
+          badge: 'bg-sky-50 text-sky-700 border-sky-200',
+          daysSince: pastApts[0] ? daysBetween(pastApts[0].date, today) : 0,
+          lastService: pastApts[0] ? (state.services.find(s => s.id === pastApts[0].serviceId)?.name || 'Procedimento') : null
+        };
+      }
+
+      if (pastApts.length === 0) {
+        return {
+          status: 'novo',
+          label: 'Sem histórico ainda',
+          badge: 'bg-slate-100 text-slate-600 border-slate-200',
+          daysSince: null,
+          lastService: null
+        };
+      }
+
+      const lastApt = pastApts[0];
+      const service = servicoDe(lastApt) || { name: 'Procedimento', returnDays: 20 };
+      const daysSince = daysBetween(lastApt.date, today);
+      const returnGoal = service.returnDays || 20;
+
+      if (daysSince >= returnGoal) {
+        return {
+          status: 'vencido',
+          label: `Retorno vencido (+${daysSince} dias)`,
+          badge: 'bg-rose-50 text-rose-700 border-rose-200',
+          daysSince,
+          lastService: service.name
+        };
+      } else if (daysSince >= returnGoal - 5) {
+        return {
+          status: 'atencao',
+          label: `Hora de chamar (${daysSince} dias)`,
+          badge: 'bg-amber-50 text-amber-700 border-amber-200',
+          daysSince,
+          lastService: service.name
+        };
+      } else {
+        return {
+          status: 'ok',
+          label: `No prazo (${daysSince}d atrás)`,
+          badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+          daysSince,
+          lastService: service.name
+        };
+      }
+    }
+
+    function renderClientesView() {
+      const enriched = state.clients.map(c => ({
+        ...c,
+        returnInfo: getClientReturnInfo(c.id)
+      }));
+
+      const overdueCount = enriched.filter(c => c.returnInfo.status === 'vencido').length;
+
+      const filtered = enriched.filter(c => {
+        const matchesQuery = c.name.toLowerCase().includes(clientSearchQuery.toLowerCase()) ||
+          (c.phone || '').includes(clientSearchQuery);
+        if (!matchesQuery) return false;
+        if (clientReturnFilter === 'vencido') return c.returnInfo.status === 'vencido' || c.returnInfo.status === 'atencao';
+        if (clientReturnFilter === 'ok') return c.returnInfo.status === 'ok' || c.returnInfo.status === 'agendado';
+        return true;
+      });
+
+      const listHtml = filtered.length === 0
+        ? `<div class="bg-white rounded-3xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">Nenhuma cliente encontrada com esse filtro.</div>`
+        : filtered.map(c => {
+            const ri = c.returnInfo;
+            const showRescueBtn = ri.status === 'vencido' || ri.status === 'atencao';
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs hover:shadow-md transition">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h4 class="font-bold text-slate-900 text-base">${c.name}</h4>
+                      <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${ri.badge}">
+                        ${ri.label}
+                      </span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">
+                      📱 ${c.phone || 'Sem telefone'}
+                      ${ri.lastService ? ` • Último: <strong class="text-slate-700">${ri.lastService}</strong>` : ''}
+                    </p>
+                    ${c.notes ? `<p class="text-xs text-slate-600 mt-2 bg-slate-50 border border-slate-100 px-3 py-1.5 rounded-xl">📋 <strong>Anamnese:</strong> ${c.notes}</p>` : ''}
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                    ${showRescueBtn ? `
+                      <button onclick="sendWhatsAppRescue('${c.id}')" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-xs transition">
+                        💬 Resgatar no WhatsApp
+                      </button>
+                    ` : ''}
+                    <button onclick="openAppointmentModal(null, null, '${c.id}')" class="px-3 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold transition">
+                      + Agendar
+                    </button>
+                    <button onclick="openClientDetailsModal('${c.id}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                      Ficha / Editar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      return `
+        <div class="animate-fade space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Clientes & Retornos</h2>
+              <p class="text-sm text-slate-500">Acompanhe fichas de anamnese e recupere clientes no tempo certo.</p>
+            </div>
+            <button onclick="openClientFormModal()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
+              + Nova Cliente
+            </button>
+          </div>
+
+          ${overdueCount > 0 ? `
+            <div class="bg-gradient-to-r from-rose-50 to-amber-50 border border-rose-200 rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="text-2xl">🔔</span>
+                <div>
+                  <p class="text-sm font-bold text-rose-900">${overdueCount} cliente(s) com retorno vencido!</p>
+                  <p class="text-xs text-rose-700">Envie uma mensagem pronta de resgate para preencher horários vagos na semana.</p>
+                </div>
+              </div>
+              <button onclick="setClientReturnFilter('vencido')" class="shrink-0 px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 transition">
+                Filtrar
+              </button>
+            </div>
+          ` : ''}
+
+          <!-- Busca e Filtros -->
+          <div class="bg-white p-3 rounded-2xl border border-slate-200 flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <input type="text" value="${clientSearchQuery}" oninput="onClientSearchInput(this.value)" placeholder="Buscar por nome ou WhatsApp..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand-500" />
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="setClientReturnFilter('todos')" class="px-3 py-2 rounded-xl text-xs font-semibold transition ${clientReturnFilter === 'todos' ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700'}">Todas (${state.clients.length})</button>
+              <button onclick="setClientReturnFilter('vencido')" class="px-3 py-2 rounded-xl text-xs font-semibold transition ${clientReturnFilter === 'vencido' ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700'}">Para Chamar</button>
+              <button onclick="setClientReturnFilter('ok')" class="px-3 py-2 rounded-xl text-xs font-semibold transition ${clientReturnFilter === 'ok' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">No Prazo</button>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            ${listHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function onClientSearchInput(val) {
+      clientSearchQuery = val;
+      renderCurrentTab();
+    }
+
+    function setClientReturnFilter(filter) {
+      clientReturnFilter = filter;
+      renderCurrentTab();
+    }
+
+    function sendWhatsAppRescue(clientId) {
+      const client = state.clients.find(c => c.id === clientId);
+      if (!client || !client.phone) {
+        showToast('Cliente sem WhatsApp cadastrado.', 'warning');
+        return;
+      }
+      const ri = getClientReturnInfo(clientId);
+      const firstName = client.name.split(' ')[0];
+      const msg = state.settings.whatsappMessageRescue
+        .replace('{cliente}', firstName)
+        .replace('{dias}', ri.daysSince || 'alguns')
+        .replace('{servico}', ri.lastService || 'procedimento');
+
+      window.open(`https://wa.me/${cleanPhone(client.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function openClientFormModal(clientId = null) {
+      const c = clientId ? state.clients.find(item => item.id === clientId) : null;
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900">${c ? 'Editar Cliente & Anamnese' : 'Cadastrar Nova Cliente'}</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+          </div>
+          <form onsubmit="submitClientForm(event, '${clientId || ''}')" class="mt-4 space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nome Completo</label>
+              <input type="text" id="cli-name" value="${c ? c.name : ''}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">WhatsApp</label>
+                <input type="tel" id="cli-phone" value="${c ? c.phone : ''}" placeholder="(62) 99999-9999" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Data de Nascimento</label>
+                <input type="date" id="cli-birth" value="${c ? (c.birthDate || '') : ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Ficha de Anamnese / Preferências</label>
+              <textarea id="cli-notes" rows="3" placeholder="Ex: Tipo de pele, alergia a henna/chumbo, tom usado, mapeamento..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">${c ? (c.notes || '') : ''}</textarea>
+            </div>
+            <div class="pt-2 flex gap-2">
+              <button type="button" onclick="closeModal()" class="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">Cancelar</button>
+              <button type="submit" class="flex-1 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">Salvar Cliente</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function submitClientForm(e, clientId) {
+      e.preventDefault();
+      const name = document.getElementById('cli-name').value.trim();
+      const phone = document.getElementById('cli-phone').value.trim();
+      const birthDate = document.getElementById('cli-birth').value;
+      const notes = document.getElementById('cli-notes').value.trim();
+
+      if (clientId) {
+        const idx = state.clients.findIndex(c => c.id === clientId);
+        if (idx !== -1) state.clients[idx] = { ...state.clients[idx], name, phone, birthDate, notes };
+        showToast('Ficha da cliente atualizada!');
+      } else {
+        state.clients.unshift({ id: generateId('cli'), name, phone, birthDate, notes });
+        showToast('Cliente cadastrada com sucesso!');
+      }
+      saveState();
+      closeModal();
+      renderCurrentTab();
+    }
+
+    function openClientDetailsModal(clientId) {
+      const c = state.clients.find(item => item.id === clientId);
+      if (!c) return;
+      const history = state.appointments
+        .filter(a => a.clientId === clientId)
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      const historyHtml = history.length === 0
+        ? `<p class="text-xs text-slate-500 py-3">Nenhum atendimento registrado ainda.</p>`
+        : history.map(a => {
+            const srv = servicoDe(a) || { name: 'Serviço' };
+            return `
+              <div class="flex items-center justify-between py-2.5 border-b border-slate-100 last:border-0 text-xs">
+                <div>
+                  <p class="font-bold text-slate-800">${srv.name}</p>
+                  <p class="text-slate-500">${formatDateBR(a.date)} às ${a.time} • <span class="uppercase font-semibold">${a.status}</span></p>
+                </div>
+                <span class="font-bold text-slate-900">${formatCurrency(a.price)}</span>
+              </div>
+            `;
+          }).join('');
+
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">${c.name}</h3>
+              <p class="text-xs text-slate-500">${c.phone || 'Sem telefone'} ${c.birthDate ? `• Nasc: ${formatDateBR(c.birthDate)}` : ''}</p>
+            </div>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+          </div>
+
+          <div class="mt-4 space-y-4">
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <p class="text-[11px] font-bold uppercase text-slate-400">Ficha de Anamnese & Observações</p>
+              <p class="text-sm text-slate-800 mt-1">${c.notes || 'Nenhuma observação registrada.'}</p>
+            </div>
+
+            <div>
+              <p class="text-xs font-bold uppercase text-slate-500 mb-1">Histórico de Atendimentos (${history.length})</p>
+              <div class="max-h-48 overflow-y-auto px-1">
+                ${historyHtml}
+              </div>
+            </div>
+
+            <div class="pt-2 flex gap-2">
+              <button onclick="openClientFormModal('${c.id}')" class="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">Editar Cadastro</button>
+              <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">Fechar</button>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    /**
+     * ============================================================================
+     * 3. ABA SERVIÇOS & PACOTES
+     * ============================================================================
+     */
+    function renderServicosView() {
+      const cards = state.services.map(s => `
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h4 class="font-bold text-slate-900 text-base">${s.name}</h4>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700">
+                Retorno: ${s.returnDays} dias
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">⏱️ Duração padrão: <strong>${s.duration} minutos</strong></p>
+          </div>
+          <div class="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+            <span class="text-lg font-extrabold text-slate-900">${formatCurrency(s.price)}</span>
+            <div class="flex items-center gap-1.5">
+              <button onclick="openServiceFormModal('${s.id}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Editar</button>
+              <button onclick="deleteService('${s.id}')" class="px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">Excluir</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      return `
+        <div class="animate-fade space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Serviços & Pacotes</h2>
+              <p class="text-sm text-slate-500">Configure valores, tempo de execução e ciclo de retorno para lembretes.</p>
+            </div>
+            <button onclick="openServiceFormModal()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
+              + Novo Serviço
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            ${cards || '<div class="bg-white p-8 rounded-3xl text-center text-sm text-slate-500">Nenhum serviço cadastrado.</div>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function openServiceFormModal(serviceId = null) {
+      const s = serviceId ? state.services.find(item => item.id === serviceId) : null;
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900">${s ? 'Editar Serviço' : 'Novo Serviço / Pacote'}</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+          </div>
+          <form onsubmit="submitServiceForm(event, '${serviceId || ''}')" class="mt-4 space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nome do Procedimento ou Pacote</label>
+              <input type="text" id="srv-name" value="${s ? s.name : ''}" placeholder="Ex: Design com Henna" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium" />
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Preço (R$)</label>
+                <input type="number" step="0.01" id="srv-price" value="${s ? s.price : '50'}" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-brand-700" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Duração (m)</label>
+                <input type="number" step="5" id="srv-duration" value="${s ? s.duration : '45'}" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Retorno (dias)</label>
+                <input type="number" id="srv-return" value="${s ? s.returnDays : '20'}" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold" />
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="srv-combo" ${s && s.combo ? 'checked' : ''}> É um combo promocional</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="srv-active"  ${!s || s.active !== false ? 'checked' : ''}> Mostrar para a cliente</label>
+            <div class="pt-2 flex gap-2">
+              <button type="button" onclick="closeModal()" class="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">Cancelar</button>
+              <button type="submit" class="flex-1 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">Salvar Serviço</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function submitServiceForm(e, serviceId) {
+      e.preventDefault();
+      const name = document.getElementById('srv-name').value.trim();
+      const active = document.getElementById('srv-active').checked;
+      const combo = document.getElementById('srv-combo').checked;
+      const price = parseFloat(document.getElementById('srv-price').value) || 0;
+      const duration = parseInt(document.getElementById('srv-duration').value, 10) || 40;
+      const returnDays = parseInt(document.getElementById('srv-return').value, 10) || 20;
+
+      if (serviceId) {
+        const idx = state.services.findIndex(s => s.id === serviceId);
+        if (idx !== -1) state.services[idx] = { ...state.services[idx], name, price, duration, returnDays, active, combo };
+        showToast('Serviço atualizado!');
+      } else {
+        state.services.push({ id: generateId('srv'), name, price, duration, returnDays, active, combo });
+        showToast('Novo serviço adicionado!');
+      }
+      saveState();
+      closeModal();
+      renderCurrentTab();
+    }
+
+    function deleteService(serviceId) {
+      state.services = state.services.filter(s => s.id !== serviceId);
+      saveState();
+      renderCurrentTab();
+      showToast('Serviço removido do catálogo.', 'info');
+    }
+
+    /**
+     * ============================================================================
+     * 4. ABA FINANCEIRO (CAIXA & EXTRATO)
+     * ============================================================================
+     */
+    function renderFinanceiroView() {
+      const today = getLocalDateStr(0);
+      const currentMonthPrefix = today.substring(0, 7); // YYYY-MM
+
+      const monthEntries = state.transactions.filter(t => t.type === 'entrada' && t.date.startsWith(currentMonthPrefix));
+      const monthExpenses = state.transactions.filter(t => t.type === 'saida' && t.date.startsWith(currentMonthPrefix));
+      const todayEntries = state.transactions.filter(t => t.type === 'entrada' && t.date === today);
+
+      const monthRevenue = monthEntries.reduce((acc, t) => acc + Number(t.amount), 0);
+      const monthExpenseTotal = monthExpenses.reduce((acc, t) => acc + Number(t.amount), 0);
+      const todayRevenue = todayEntries.reduce((acc, t) => acc + Number(t.amount), 0);
+      const avgTicket = monthEntries.length > 0 ? monthRevenue / monthEntries.length : 0;
+
+      const filteredTrx = state.transactions
+        .filter(t => {
+          if (financePeriodFilter === 'hoje' && t.date !== today) return false;
+          if (financePeriodFilter === 'mes' && !t.date.startsWith(currentMonthPrefix)) return false;
+          if (financeMethodFilter !== 'todos' && t.method !== financeMethodFilter) return false;
+          return true;
+        })
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      const rowsHtml = filteredTrx.length === 0
+        ? `<div class="p-8 text-center text-sm text-slate-500">Nenhuma movimentação encontrada neste filtro.</div>`
+        : filteredTrx.map(t => {
+            const isIncome = t.type === 'entrada';
+            return `
+              <div class="flex items-center justify-between p-4 border-b border-slate-100 last:border-0 hover:bg-slate-50/70 transition">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm ${isIncome ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}">
+                    ${isIncome ? '↑' : '↓'}
+                  </div>
+                  <div>
+                    <p class="font-bold text-slate-800 text-sm">${t.description}</p>
+                    <p class="text-xs text-slate-500">${formatDateBR(t.date)} • <span class="font-medium text-slate-700">${t.method}</span></p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="font-extrabold text-sm ${isIncome ? 'text-emerald-600' : 'text-rose-600'}">
+                    ${isIncome ? '+' : '-'} ${formatCurrency(t.amount)}
+                  </span>
+                  <button onclick="deleteTransaction('${t.id}')" title="Remover lançamento" class="text-slate-300 hover:text-rose-500 text-lg leading-none">&times;</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      return `
+        <div class="animate-fade space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Financeiro & Caixa</h2>
+              <p class="text-sm text-slate-500">Controle suas entradas de atendimentos e despesas com insumos.</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="openTransactionModal('saida')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-semibold transition">
+                - Despesa
+              </button>
+              <button onclick="openTransactionModal('entrada')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+                + Entrada
+              </button>
+            </div>
+          </div>
+
+          <!-- Cards de Resumo -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/90">
+              <p class="text-[11px] font-bold uppercase text-slate-400">Faturamento Mês</p>
+              <p class="text-xl font-extrabold text-emerald-600 mt-1">${formatCurrency(monthRevenue)}</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/90">
+              <p class="text-[11px] font-bold uppercase text-slate-400">Entradas Hoje</p>
+              <p class="text-xl font-extrabold text-slate-900 mt-1">${formatCurrency(todayRevenue)}</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/90">
+              <p class="text-[11px] font-bold uppercase text-slate-400">Ticket Médio</p>
+              <p class="text-xl font-extrabold text-brand-700 mt-1">${formatCurrency(avgTicket)}</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/90">
+              <p class="text-[11px] font-bold uppercase text-slate-400">Lucro Líquido Mês</p>
+              <p class="text-xl font-extrabold text-slate-900 mt-1">${formatCurrency(monthRevenue - monthExpenseTotal)}</p>
+            </div>
+          </div>
+
+          <!-- Filtros de Extrato -->
+          <div class="bg-white p-3 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button onclick="setFinancePeriod('hoje')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${financePeriodFilter === 'hoje' ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700'}">Hoje</button>
+              <button onclick="setFinancePeriod('mes')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${financePeriodFilter === 'mes' ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700'}">Este Mês</button>
+              <button onclick="setFinancePeriod('todos')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${financePeriodFilter === 'todos' ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700'}">Tudo</button>
+            </div>
+
+            <select onchange="setFinanceMethod(this.value)" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700">
+              <option value="todos" ${financeMethodFilter === 'todos' ? 'selected' : ''}>Todas Formas</option>
+              <option value="Pix" ${financeMethodFilter === 'Pix' ? 'selected' : ''}>Pix</option>
+              <option value="Cartão" ${financeMethodFilter === 'Cartão' ? 'selected' : ''}>Cartão</option>
+              <option value="Dinheiro" ${financeMethodFilter === 'Dinheiro' ? 'selected' : ''}>Dinheiro</option>
+            </select>
+          </div>
+
+          <!-- Extrato -->
+          <div class="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-xs">
+            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200/70 flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-slate-500">Extrato de Movimentações</span>
+              <span class="text-xs font-semibold text-slate-500">${filteredTrx.length} registro(s)</span>
+            </div>
+            <div>
+              ${rowsHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setFinancePeriod(p) {
+      financePeriodFilter = p;
+      renderCurrentTab();
+    }
+
+    function setFinanceMethod(m) {
+      financeMethodFilter = m;
+      renderCurrentTab();
+    }
+
+    function openTransactionModal(type = 'entrada') {
+      const isIncome = type === 'entrada';
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900">${isIncome ? 'Nova Entrada Manual' : 'Registrar Despesa / Insumo'}</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+          </div>
+          <form onsubmit="submitTransactionForm(event, '${type}')" class="mt-4 space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Descrição</label>
+              <input type="text" id="trx-desc" placeholder="${isIncome ? 'Ex: Venda de Sérum Sobrancelhas' : 'Ex: Compra de Henna e Algodão'}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Valor (R$)</label>
+                <input type="number" step="0.01" id="trx-amount" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Data</label>
+                <input type="date" id="trx-date" value="${getLocalDateStr(0)}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Forma de Pagamento</label>
+              <select id="trx-method" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium">
+                <option value="Pix">Pix</option>
+                <option value="Cartão">Cartão</option>
+                <option value="Dinheiro">Dinheiro</option>
+              </select>
+            </div>
+            <div class="pt-2 flex gap-2">
+              <button type="button" onclick="closeModal()" class="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">Cancelar</button>
+              <button type="submit" class="flex-1 py-3 rounded-xl ${isIncome ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'} text-white text-sm font-semibold">Salvar Lançamento</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function submitTransactionForm(e, type) {
+      e.preventDefault();
+      const description = document.getElementById('trx-desc').value.trim();
+      const amount = parseFloat(document.getElementById('trx-amount').value) || 0;
+      const date = document.getElementById('trx-date').value;
+      const method = document.getElementById('trx-method').value;
+
+      state.transactions.unshift({
+        id: generateId('trx'),
+        type,
+        description,
+        amount,
+        method,
+        date,
+        appointmentId: null
+      });
+      saveState();
+      closeModal();
+      renderCurrentTab();
+      showToast('Lançamento registrado no caixa!');
+    }
+
+    function deleteTransaction(trxId) {
+      state.transactions = state.transactions.filter(t => t.id !== trxId);
+      saveState();
+      renderCurrentTab();
+      showToast('Lançamento removido.', 'info');
+    }
+
+    /**
+     * ============================================================================
+     * 5. ABA CONFIGURAÇÕES, MENSAGENS WHATSAPP & BACKUP JSON
+     * ============================================================================
+     */
+    function renderConfigView() {
+      return `
+        <div class="animate-fade space-y-6">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Ajustes & Backup</h2>
+            <p class="text-sm text-slate-500">Personalize o nome do seu estúdio, mensagens automáticas e proteja seus dados.</p>
+          </div>
+
+          <form onsubmit="saveScheduleForm(event)" class="bg-white p-5 rounded-3xl border border-slate-200/90 space-y-4 shadow-xs">
+            <h3 class="font-bold text-slate-900 text-base border-b border-slate-100 pb-2">Horários, vagas e link das clientes</h3>
+            <div class="flex flex-wrap gap-3 text-sm">
+              ${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((d, i) => `<label class="flex items-center gap-1"><input type="checkbox" name="cfg-dia" value="${i}" ${state.settings.workDays.includes(i) ? 'checked' : ''}> ${d}</label>`).join('')}
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              ${[['openHour','Abre às','time'],['closeHour','Fecha às','time'],['lunchStart','Almoço de','time'],['lunchEnd','Almoço até','time'],
+                 ['dailyLimit','Máximo por dia','number'],['slotStep','Intervalo da grade (min)','number'],['daysAhead','Dias liberados à frente (até 90)','number'],['whatsappNumber','WhatsApp (55+DDD+número)','tel']]
+                .map(([k, r, t]) => `<label class="text-xs font-bold text-slate-700">${r}<input type="${t}" id="cfg-${k}" value="${state.settings[k]}" ${k.startsWith('lunch') ? '' : 'required'} ${t === 'number' ? 'min="1"' : ''} class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-medium"></label>`).join('')}
+            </div>
+            <label class="block text-xs font-bold text-slate-700">Datas fechadas (folgas e feriados), uma por linha, ex.: 25/12/2026
+              <textarea id="cfg-blocked" rows="3" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">${state.settings.blockedDates.map(formatDateBR).join('\n')}</textarea></label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="cfg-prices" ${state.settings.showPrices ? 'checked' : ''}> Mostrar preços para a cliente</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="cfg-auto" ${state.settings.autoConfirm ? 'checked' : ''}> Confirmar automaticamente (sem minha aprovação)</label>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold">Salvar horários e vagas</button>
+          </form>
+
+          <form onsubmit="saveSettingsForm(event)" class="bg-white p-5 rounded-3xl border border-slate-200/90 space-y-4 shadow-xs">
+            <h3 class="font-bold text-slate-900 text-base border-b border-slate-100 pb-2">Identidade & Mensagens WhatsApp</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nome do Estúdio</label>
+                <input type="text" id="cfg-studio" value="${state.settings.studioName}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Profissional Responsável</label>
+                <input type="text" id="cfg-prof" value="${state.settings.professionalName}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Modelo de Confirmação de Horário</label>
+              <textarea id="cfg-msg-confirm" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs">${state.settings.whatsappMessageConfirm}</textarea>
+              <p class="text-[11px] text-slate-400 mt-1">Variáveis: {cliente}, {servico}, {estudio}, {data}, {hora}</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Modelo de Resgate de Cliente (Retorno)</label>
+              <textarea id="cfg-msg-rescue" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs">${state.settings.whatsappMessageRescue}</textarea>
+              <p class="text-[11px] text-slate-400 mt-1">Variáveis: {cliente}, {dias}, {servico}</p>
+            </div>
+
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition">
+              Salvar Preferências
+            </button>
+          </form>
+
+          <!-- Backup & Dados -->
+          <div class="bg-white p-5 rounded-3xl border border-slate-200/90 space-y-4 shadow-xs">
+            <h3 class="font-bold text-slate-900 text-base border-b border-slate-100 pb-2">Backup & Gerenciamento de Dados</h3>
+            <p class="text-xs text-slate-600">Seus dados ficam no banco online. Exporte um arquivo de segurança de vez em quando.</p>
+
+            <div class="flex flex-wrap gap-3">
+              <button onclick="exportBackupJSON()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                ⬇️ Exportar Backup (.JSON)
+              </button>
+              <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+                ⬆️ Importar Backup (.JSON)
+                <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+              </label>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100">
+              <button onclick="sair()" class="px-4 py-2.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-semibold">Sair da conta</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveScheduleForm(e) {
+      e.preventDefault();
+      const v = k => document.getElementById('cfg-' + k).value.trim();
+      const c = state.settings;
+      ['openHour','closeHour','lunchStart','lunchEnd'].forEach(k => c[k] = v(k));
+      ['dailyLimit','slotStep','daysAhead'].forEach(k => c[k] = parseInt(v(k), 10));
+      c.daysAhead = Math.min(c.daysAhead, 90);
+      c.whatsappNumber = v('whatsappNumber').replace(/\D/g, '');
+      c.workDays = [...document.querySelectorAll('[name="cfg-dia"]:checked')].map(x => Number(x.value));
+      c.blockedDates = v('blocked').split(/[\s,;]+/).filter(x => /^\d{2}\/\d{2}\/\d{4}$/.test(x)).map(x => x.split('/').reverse().join('-'));
+      c.showPrices = document.getElementById('cfg-prices').checked;
+      c.autoConfirm = document.getElementById('cfg-auto').checked;
+      saveState();
+      renderCurrentTab();
+      showToast('Horários e vagas salvos!');
+    }
+
+    function saveSettingsForm(e) {
+      e.preventDefault();
+      state.settings.studioName = document.getElementById('cfg-studio').value.trim();
+      state.settings.professionalName = document.getElementById('cfg-prof').value.trim();
+      state.settings.whatsappMessageConfirm = document.getElementById('cfg-msg-confirm').value.trim();
+      state.settings.whatsappMessageRescue = document.getElementById('cfg-msg-rescue').value.trim();
+      saveState();
+      updateNavStyles();
+      showToast('Configurações salvas com sucesso!');
+    }
+
+    function exportBackupJSON() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup-minha-agenda-${getLocalDateStr(0)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Arquivo de backup baixado!');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          if (!parsed.clients || !parsed.appointments || !parsed.services) {
+            throw new Error('Formato inválido');
+          }
+          state = parsed;
+          saveState();
+          renderCurrentTab();
+          updateNavStyles();
+          showToast('Backup restaurado com sucesso!');
+        } catch (err) {
+          showToast('Arquivo JSON inválido ou corrompido.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Inicialização
+    window.addEventListener('DOMContentLoaded', async () => {
+      const cfg = window.AGENDA_CONFIG || {};
+      if (!cfg.url || !cfg.chave) { document.getElementById('login-msg').textContent = 'Falta preencher o arquivo config.js.'; return; }
+      db = supabase.createClient(cfg.url, cfg.chave);
+      const { data } = await db.auth.getSession();
+      if (data.session) await abrirPainel();
+      window.addEventListener('focus', atualizar);
+      setInterval(atualizar, 60000);
+    });
+  </script>
+</body>
+</html>
