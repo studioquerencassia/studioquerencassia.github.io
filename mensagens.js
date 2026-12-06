@@ -286,10 +286,51 @@
     saveState(); closeModal(); renderCurrentTab(); showToast('Cliente excluída.', 'info');
   };
 
+  // ---------- apagar agendamentos cancelados ----------
+  function decorarAgenda() {
+    const cont = document.getElementById('view-container');
+    let achou = 0;
+    cont.querySelectorAll('button[onclick^="openAppointmentModal(\'"]').forEach(btn => {
+      const m = /openAppointmentModal\('([^']+)'\)/.exec(btn.getAttribute('onclick') || '');
+      const a = m && state.appointments.find(x => x.id === m[1]);
+      const card = btn.closest('.border-l-4');
+      if (!a || !card || a.status !== 'cancelado') return;
+      achou++;
+      card.insertAdjacentHTML('afterbegin', `<label class="flex items-center gap-2 text-xs font-semibold text-slate-600 mb-2"><input type="checkbox" class="apt-sel w-4 h-4" value="${a.id}" onchange="atualizarSelApt()"> Selecionar</label>`);
+      btn.insertAdjacentHTML('afterend', `<button onclick="apagarAgendamento('${a.id}')" class="px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">Apagar</button>`);
+    });
+    const total = state.appointments.filter(a => a.status === 'cancelado').length;
+    const lista = cont.querySelector('.animate-fade > .space-y-3');
+    if (lista && total) lista.insertAdjacentHTML('beforebegin', `<div class="flex flex-wrap items-center gap-2 bg-white rounded-2xl border border-slate-200/90 p-3">
+      ${achou ? `<button id="apt-apagar" onclick="apagarSelecionados()" disabled class="px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold opacity-40">Apagar selecionados (0)</button>` : ''}
+      <button onclick="apagarTodosCancelados()" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Apagar todos os cancelados (${total})</button>
+    </div>`);
+  }
+  window.atualizarSelApt = () => {
+    const n = document.querySelectorAll('.apt-sel:checked').length, b = document.getElementById('apt-apagar');
+    if (b) { b.textContent = 'Apagar selecionados (' + n + ')'; b.disabled = !n; b.classList.toggle('opacity-40', !n); }
+  };
+  function apagarApts(ids) {
+    const s = new Set(ids);
+    state.appointments = state.appointments.filter(a => !s.has(a.id) || a.status !== 'cancelado');
+    state.messages.forEach(m => { if (s.has(m.aptId) && m.status === 'pendente') { m.status = 'cancelada'; m.error = 'agendamento apagado'; } });
+    saveState(); renderCurrentTab(); showToast(ids.length + ' agendamento(s) apagado(s).', 'info');
+  }
+  window.apagarAgendamento = id => { if (confirm('Apagar este agendamento cancelado? Não dá para desfazer.')) apagarApts([id]); };
+  window.apagarSelecionados = () => {
+    const ids = [...document.querySelectorAll('.apt-sel:checked')].map(x => x.value);
+    if (ids.length && confirm('Apagar ' + ids.length + ' agendamento(s) cancelado(s)? Não dá para desfazer.')) apagarApts(ids);
+  };
+  window.apagarTodosCancelados = () => {
+    const ids = state.appointments.filter(a => a.status === 'cancelado').map(a => a.id);
+    if (ids.length && confirm('Apagar TODOS os ' + ids.length + ' agendamentos cancelados, de todos os dias? Não dá para desfazer.')) apagarApts(ids);
+  };
+
   const _render = renderCurrentTab;
   renderCurrentTab = function () {
     if (currentTab === 'mensagens') { document.getElementById('view-container').innerHTML = renderMensagens(); statusServidor(); return; }
     _render();
+    if (currentTab === 'agenda') decorarAgenda();
     if (currentTab === 'config') document.getElementById('view-container').insertAdjacentHTML('beforeend', formAuto());
   };
 
