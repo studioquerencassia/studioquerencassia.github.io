@@ -2,6 +2,11 @@
    Carregado no FINAL do admin.html. Não precisa editar mais nada no admin. */
 (function () {
   'use strict';
+  // ---------- painel instalável (PWA) ----------
+  [['manifest', 'manifest.webmanifest'], ['apple-touch-icon', 'icone-180.png']].forEach(([rel, href]) => {
+    const l = document.createElement('link'); l.rel = rel; l.href = href; document.head.appendChild(l);
+  });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './admin.html' }).catch(() => {});
   const PADRAO = {
     autoSend: false,
     reminderHours: [24],
