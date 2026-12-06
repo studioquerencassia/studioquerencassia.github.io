@@ -125,6 +125,7 @@
       const [rot, cor] = ROT[m.status] || ROT.pendente;
       return `<div class="bg-white rounded-2xl border border-slate-200/90 p-4 space-y-2">
         <div class="flex flex-wrap items-center gap-2">
+          ${m.status !== 'pendente' ? `<input type="checkbox" class="msg-sel w-4 h-4" value="${m.id}" onchange="atualizarSel()">` : ''}
           <h4 class="font-bold text-slate-900">${m.name || 'Cliente'}</h4>
           <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${cor}">${rot}</span>
           <span class="text-[11px] text-slate-500">${TIPO[m.kind] || m.kind} • ${m.status === 'enviada' && m.sentAt ? 'enviada ' + dh(m.sentAt) : 'para ' + dh(m.sendAt)}${m.manual ? ' (manual)' : ''}</span>
@@ -149,6 +150,11 @@
         <div class="bg-white rounded-2xl border p-3"><p class="text-[11px] text-slate-400 font-bold uppercase">Falhas</p><p class="text-xl font-extrabold text-rose-600">${n('falhou')}</p></div>
       </div>
       <div class="flex gap-1.5 flex-wrap">${chip('todas', 'Todas')}${chip('pendente', 'Na fila')}${chip('enviada', 'Enviadas')}${chip('problema', 'Falhas e canceladas')}</div>
+      ${lista.some(m => m.status !== 'pendente') ? `<div class="flex flex-wrap items-center gap-2 bg-white rounded-2xl border border-slate-200/90 p-3">
+        <label class="flex items-center gap-2 text-xs font-semibold text-slate-700"><input type="checkbox" class="w-4 h-4" onchange="msgSelTodas(this.checked)"> Selecionar todas</label>
+        <button id="msg-apagar" onclick="msgApagarSel()" disabled class="px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold opacity-40">Apagar selecionadas (0)</button>
+        <button onclick="msgApagarEnviadas()" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Apagar todas as enviadas</button>
+      </div>` : ''}
       <div class="space-y-3">${cards}</div></div>`;
   }
   async function statusServidor() {
@@ -169,6 +175,26 @@
     const m = state.messages.find(x => x.id === id); if (!m) return;
     m.status = 'cancelada'; m.error = 'cancelada por você';
     saveState(); renderCurrentTab();
+  };
+  window.atualizarSel = () => {
+    const n = document.querySelectorAll('.msg-sel:checked').length, b = document.getElementById('msg-apagar');
+    if (b) { b.textContent = 'Apagar selecionadas (' + n + ')'; b.disabled = !n; b.classList.toggle('opacity-40', !n); }
+  };
+  window.msgSelTodas = v => { document.querySelectorAll('.msg-sel').forEach(x => { x.checked = v; }); atualizarSel(); };
+  function apagarMsgs(ids) {
+    const s = new Set(ids);
+    state.messages = state.messages.filter(m => !s.has(m.id) || m.status === 'pendente');
+    saveState(); renderCurrentTab(); showToast(ids.length + ' mensagem(ns) apagada(s).', 'info');
+  }
+  window.msgApagarSel = () => {
+    const ids = [...document.querySelectorAll('.msg-sel:checked')].map(x => x.value);
+    if (!ids.length) return;
+    if (confirm('Apagar ' + ids.length + ' mensagem(ns)? Não dá para desfazer.')) apagarMsgs(ids);
+  };
+  window.msgApagarEnviadas = () => {
+    const ids = state.messages.filter(m => m.status === 'enviada').map(m => m.id);
+    if (!ids.length) { showToast('Não há mensagens enviadas.', 'info'); return; }
+    if (confirm('Apagar todas as ' + ids.length + ' mensagens enviadas? Não dá para desfazer.')) apagarMsgs(ids);
   };
   window.msgManual = id => {
     const m = state.messages.find(x => x.id === id); if (!m) return;
