@@ -239,6 +239,27 @@
     saveState(); renderCurrentTab(); showToast('Mensagens automáticas salvas!');
   };
 
+  // ---------- excluir cliente ----------
+  const _formCliente = openClientFormModal;
+  openClientFormModal = function (id) {
+    _formCliente(id);
+    if (!id) return;
+    const f = document.querySelector('#modal-content form');
+    if (f) f.insertAdjacentHTML('beforeend', `<button type="button" onclick="excluirCliente('${id}')" class="w-full mt-1 py-2.5 rounded-xl text-rose-600 hover:bg-rose-50 text-sm font-semibold">Excluir esta cliente</button>`);
+  };
+  window.excluirCliente = id => {
+    const c = state.clients.find(x => x.id === id);
+    if (!c) return;
+    const hoje = getLocalDateStr(0);
+    const futuros = state.appointments.filter(a => a.clientId === id && a.status !== 'cancelado' && a.status !== 'concluido' && a.date >= hoje);
+    if (futuros.length) { showToast('Esta cliente tem ' + futuros.length + ' agendamento(s) futuro(s). Cancele antes de excluir.', 'warning'); return; }
+    const hist = state.appointments.filter(a => a.clientId === id).length;
+    if (!confirm('Excluir ' + c.name + '?' + (hist ? '\nO histórico de ' + hist + ' atendimento(s) continua na agenda e no caixa, mas sem o nome dela.' : '') + '\nEssa ação não pode ser desfeita.')) return;
+    state.clients = state.clients.filter(x => x.id !== id);
+    state.messages.forEach(m => { if (m.clientId === id && m.status === 'pendente') { m.status = 'cancelada'; m.error = 'cliente excluída'; } });
+    saveState(); closeModal(); renderCurrentTab(); showToast('Cliente excluída.', 'info');
+  };
+
   const _render = renderCurrentTab;
   renderCurrentTab = function () {
     if (currentTab === 'mensagens') { document.getElementById('view-container').innerHTML = renderMensagens(); statusServidor(); return; }
